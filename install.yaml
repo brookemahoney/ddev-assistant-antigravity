@@ -1,0 +1,11 @@
+name: assistant-antigravity
+
+project_files:
+  - web-build/Dockerfile.assistant-antigravity
+  - config.assistant-antigravity.yaml
+  - docker-compose.assistant-antigravity.yaml
+
+post_install_actions:
+  - echo "Please run 'ddev restart' to build the new configuration."
+
+ddev_version_constraint: '>= v1.25.6'

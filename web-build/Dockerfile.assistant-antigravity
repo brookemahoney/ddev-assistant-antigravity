@@ -1,0 +1,19 @@
+#ddev-generated
+ARG BASE_IMAGE
+FROM $BASE_IMAGE
+
+# Pre-install Antigravity to /usr/local/bin/agy so it is immediately
+# available on PATH inside the web container, without needing a post-start
+# hook to copy it into the home directory (which is a Docker named volume).
+RUN curl -fsSL https://antigravity.google/cli/install.sh | bash && \
+    cp -L /root/.local/bin/agy /usr/local/bin/agy && \
+    chmod 755 /usr/local/bin/agy
+
+# Also add ~/.local/bin to PATH for non-interactive shells (ddev exec).
+# ddev exec uses non-login bash (BASH_ENV=/etc/bash.nointeractive.bashrc),
+# which sources /etc/bashrc/*.bashrc — not /etc/profile.d/.
+# We drop a file into /etc/bashrc/ so that our PATH addition is picked up
+# alongside DDEV's own entries (e.g. vendor/bin for drush).
+RUN mkdir -p /etc/bashrc && \
+    printf 'export PATH="$HOME/.local/bin:$PATH"\n' \
+    > /etc/bashrc/assistant-antigravity.bashrc

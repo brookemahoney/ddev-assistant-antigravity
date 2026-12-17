@@ -1,0 +1,14 @@
+#ddev-generated
+# Mount Antigravity host configuration into the web container so that `agy`
+# inside the container shares the same global config, settings, and cache
+# as the host user's Antigravity installation.
+# The pre-start hook in config.assistant-antigravity.yaml ensures all host paths exist
+# as the correct type (file vs directory) before Docker attempts to bind-mount them.
+# Without that hook, Docker would create a directory at any missing file path,
+# silently breaking the mount instead of raising an error.
+services:
+  web:
+    volumes:
+      - "${HOME}/.gemini/antigravity-cli:${HOME}/.gemini/antigravity-cli:cached"
+      - "${HOME}/.gemini/config:${HOME}/.gemini/config:cached"
+      - "${HOME}/.cache/antigravity:${HOME}/.cache/antigravity:cached"

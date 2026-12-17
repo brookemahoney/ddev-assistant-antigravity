@@ -1,0 +1,17 @@
+#ddev-generated
+hooks:
+  pre-start:
+    # Ensure host-side Antigravity paths exist so Docker bind-mounts them as the
+    # correct type (file vs directory). If a file does not exist, Docker would
+    # create a directory at that path instead, breaking the mount.
+    - exec-host: "mkdir -p ~/.gemini/antigravity-cli ~/.gemini/config ~/.cache/antigravity"
+  post-start:
+    # Fix ownership of bind-mounted directories — Docker creates the parent
+    # directory as root, which prevents Antigravity from writing to it.
+    - exec: "[ -d ~/.gemini/antigravity-cli ] && sudo chown $(id -u):$(id -g) ~/.gemini/antigravity-cli || true"
+    - exec: "[ -d ~/.gemini/config ] && sudo chown $(id -u):$(id -g) ~/.gemini/config || true"
+    - exec: "[ -d ~/.cache/antigravity ] && sudo chown $(id -u):$(id -g) ~/.cache/antigravity || true"
+    # Also fix ~/.gemini ownership because Docker may have created it as root
+    # when setting up the bind mounts for paths underneath it
+    # (~/.gemini/antigravity-cli and ~/.gemini/config).
+    - exec: "sudo mkdir -p ~/.gemini/antigravity-cli/cache && sudo chown -R $(id -u):$(id -g) ~/.gemini || true"
